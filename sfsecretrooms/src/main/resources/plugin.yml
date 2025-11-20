@@ -1,0 +1,8 @@
+main: ru.officialdakari.sfsecretrooms.SecretRooms
+name: SecretRooms
+version: 1.0-SNAPSHOT
+author: officialdakari
+
+depend: [Slimefun]
+
+api-version: 1.14

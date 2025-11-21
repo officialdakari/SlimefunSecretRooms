@@ -11,9 +11,14 @@ import io.github.thebusybiscuit.slimefun4.api.items.ItemGroup;
 import io.github.thebusybiscuit.slimefun4.api.items.SlimefunItem;
 import io.github.thebusybiscuit.slimefun4.api.items.SlimefunItemStack;
 import io.github.thebusybiscuit.slimefun4.api.recipes.RecipeType;
+import io.github.thebusybiscuit.slimefun4.implementation.SlimefunItems;
 import io.github.thebusybiscuit.slimefun4.libraries.dough.items.CustomItemStack;
 import ru.officialdakari.sfsecretrooms.items.OneWayGlass;
+import ru.officialdakari.sfsecretrooms.items.SecretWoodenDoor;
+import ru.officialdakari.sfsecretrooms.items.SecretWoodenTrapdoor;
 import ru.officialdakari.sfsecretrooms.listeners.OneWayGlassEventListener;
+import ru.officialdakari.sfsecretrooms.listeners.SecretDoorEventListener;
+import ru.officialdakari.sfsecretrooms.listeners.SecretTrapdoorEventListener;
 
 /**
  * Hello world!
@@ -22,6 +27,7 @@ import ru.officialdakari.sfsecretrooms.listeners.OneWayGlassEventListener;
 public class SecretRooms extends JavaPlugin implements SlimefunAddon {
 
     public static final String PREFIX = "\u00a76\u00a7oSecretRooms \u00a7r\u00a7l>> \u00a7r\u00a77";
+    public static SecretRooms instance;
 
     NamespacedKey categoryId;
     CustomItemStack categoryItem;
@@ -29,12 +35,16 @@ public class SecretRooms extends JavaPlugin implements SlimefunAddon {
 
     @Override
     public void onEnable() {
-        categoryId = new NamespacedKey(this, "cool_category");
+        instance = this;
+
+        categoryId = new NamespacedKey(this, "secret_rooms");
         categoryItem = new CustomItemStack(Material.IRON_DOOR, "Secret Rooms");
 
         itemGroup = new ItemGroup(categoryId, categoryItem);
         
         registerOneWayGlass();
+        registerSecretTrapdoor();
+        registerSecretDoor();
 
     }
 
@@ -52,6 +62,38 @@ public class SecretRooms extends JavaPlugin implements SlimefunAddon {
         oneWayGlassItem.register(this);
 
         Bukkit.getPluginManager().registerEvents(new OneWayGlassEventListener(), this);
+    }
+
+    private void registerSecretTrapdoor() {
+        SlimefunItemStack itemStack = new SlimefunItemStack("SECRET_TRAPDOOR", Material.OAK_TRAPDOOR, "&aSecret Wooden Trapdoor", "", "");
+
+        ItemStack[] recipe = {
+            SlimefunItems.MAGIC_LUMP_2, null, SlimefunItems.MAGIC_LUMP_2,
+            null, new ItemStack(Material.OAK_TRAPDOOR), null,
+            SlimefunItems.MAGIC_LUMP_2, null, SlimefunItems.MAGIC_LUMP_2
+        };
+
+        SlimefunItem trapdoorItem = new SecretWoodenTrapdoor(itemGroup, itemStack, RecipeType.MAGIC_WORKBENCH, recipe);
+
+        trapdoorItem.register(this);
+
+        Bukkit.getPluginManager().registerEvents(new SecretTrapdoorEventListener(), this);
+    }
+
+    private void registerSecretDoor() {
+        SlimefunItemStack itemStack = new SlimefunItemStack("SECRET_DOOR", Material.OAK_DOOR, "&aSecret Wooden Door", "", "");
+
+        ItemStack[] recipe = {
+            SlimefunItems.MAGIC_LUMP_2, null, SlimefunItems.MAGIC_LUMP_2,
+            null, new ItemStack(Material.OAK_DOOR), null,
+            SlimefunItems.MAGIC_LUMP_2, null, SlimefunItems.MAGIC_LUMP_2
+        };
+
+        SlimefunItem doorItem = new SecretWoodenDoor(itemGroup, itemStack, RecipeType.MAGIC_WORKBENCH, recipe);
+
+        doorItem.register(this);
+
+        Bukkit.getPluginManager().registerEvents(new SecretDoorEventListener(), this);
     }
 
     @Override

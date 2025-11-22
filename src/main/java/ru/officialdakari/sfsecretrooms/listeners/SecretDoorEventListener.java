@@ -4,8 +4,12 @@
  */
 package ru.officialdakari.sfsecretrooms.listeners;
 
+import java.util.List;
+
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.Bisected;
 import org.bukkit.block.data.type.Door;
@@ -14,6 +18,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.inventory.EquipmentSlot;
 
 import me.mrCookieSlime.Slimefun.api.BlockStorage;
@@ -67,6 +72,49 @@ public class SecretDoorEventListener implements Listener {
                     }
                 }
             }, 5L);
+        }
+    }
+
+    private void handleDoor2(Block block, Player p) {
+        String fakeBlock1 = BlockStorage.getLocationInfo(block.getLocation(), "secretrooms_door_fakeblock");
+        String fakeBlock2 = BlockStorage.getLocationInfo(block.getLocation().clone().add(0, -1, 0), "secretrooms_door_fakeblock");
+        String fakeBlock = fakeBlock1 != null ? fakeBlock1 : fakeBlock2 != null ? fakeBlock2 : null;
+        if (fakeBlock == null) {
+            return;
+        }
+        Door door = (Door) block.getBlockData();
+
+        Boolean open = ! !door.isOpen();
+        if (open) {
+            if (!p.getWorld().getName().contentEquals(block.getLocation().getWorld().getName())) {
+                return;
+            }
+            if (p.getLocation().distance(block.getLocation()) <= p.getViewDistance() * 16) {
+                p.sendBlockChange(block.getLocation(), door);
+            }
+        } else {
+            if (!p.getWorld().getName().contentEquals(block.getLocation().getWorld().getName())) {
+                return;
+            }
+            if (p.getLocation().distance(block.getLocation()) <= p.getViewDistance() * 16) {
+                p.sendBlockChange(block.getLocation(), Material.valueOf(fakeBlock).createBlockData());
+                // p.sendBlockChange(block.getLocation().clone().add(0, 1, 0), Material.valueOf(fakeBlock).createBlockData());
+                // p.sendMessage("sending hidden td " + fakeBlock);
+            }
+        }
+    }
+
+    @EventHandler
+    public void onMove(PlayerMoveEvent e) {
+        Player p = e.getPlayer();
+        World world = p.getWorld();
+        Location loc = e.getTo();
+
+        int di = 16;
+        List<Block> blocks = SecretRooms.getBlocks(loc.clone().add(-di, -16, -di), loc.clone().add(di, 16, di), Material.OAK_DOOR);
+        // p.sendMessage(String.valueOf(blocks.size()));
+        for (Block block : blocks) {
+            handleDoor2(block, p);
         }
     }
 

@@ -4,12 +4,10 @@
  */
 package ru.officialdakari.sfsecretrooms.listeners;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.Directional;
@@ -19,6 +17,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerMoveEvent;
 
 import me.mrCookieSlime.Slimefun.api.BlockStorage;
+import ru.officialdakari.sfsecretrooms.SecretRooms;
 
 /**
  *
@@ -26,13 +25,9 @@ import me.mrCookieSlime.Slimefun.api.BlockStorage;
  */
 public class OneWayGlassEventListener implements Listener {
 
-    @EventHandler
-    public void onMove(PlayerMoveEvent e) {
-        Player p = e.getPlayer();
-        World world = p.getWorld();
-        Location loc = e.getTo();
-
-        List<Block> blocks = getBlocks(loc.clone().add(-16, -16, -16), loc.clone().add(16, 16, 16));
+    public void handleGlass(Player p, Location loc) {
+        int di = 16;
+        List<Block> blocks = SecretRooms.getBlocks(loc.clone().add(-di, -16, -di), loc.clone().add(di, 16, di), Material.MAGENTA_GLAZED_TERRACOTTA);
         // p.sendMessage(String.valueOf(blocks.size()));
         for (Block block : blocks) {
             String fakeBlock = BlockStorage.getLocationInfo(block.getLocation(), "secretrooms_onewayglass_fakeblock");
@@ -59,38 +54,9 @@ public class OneWayGlassEventListener implements Listener {
         }
     }
 
-    public List<Block> getBlocks(Location pos1, Location pos2) {
-        World world = pos1.getWorld();
-        List<Block> blocks = new ArrayList<>();
-        int x1 = pos1.getBlockX();
-        int y1 = Math.max(-64, Math.min(pos1.getBlockY(), 319));
-        int z1 = pos1.getBlockZ();
-
-        int x2 = pos2.getBlockX();
-        int y2 = Math.max(-64, Math.min(pos2.getBlockY(), 319));
-        int z2 = pos2.getBlockZ();
-
-        int lowestX = Math.min(x1, x2);
-        int lowestY = Math.min(y1, y2);
-        int lowestZ = Math.min(z1, z2);
-
-        int highestX = lowestX == x1 ? x2 : x1;
-        int highestY = lowestY == y1 ? y2 : y1;
-        int highestZ = lowestZ == z1 ? z2 : z1;
-        // Bukkit.broadcastMessage("From " + String.valueOf(lowestX) + " " + String.valueOf(lowestY) + " " + String.valueOf(lowestZ));
-        // Bukkit.broadcastMessage("to " + String.valueOf(highestX) + " " + String.valueOf(highestY) + " " + String.valueOf(highestZ));
-
-        for (int x = lowestX; x <= highestX; x++) {
-            for (int y = lowestY; y <= highestY; y++) {
-                for (int z = lowestZ; z <= highestZ; z++) {
-                    Block block = world.getBlockAt(x, y, z);
-                    if (block.getType() == Material.MAGENTA_GLAZED_TERRACOTTA) {
-                        blocks.add(block);
-                    }
-                }
-            }
-        }
-        return blocks;
+    @EventHandler
+    public void onMove(PlayerMoveEvent e) {
+        
     }
 
 }
